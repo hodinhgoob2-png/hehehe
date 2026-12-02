@@ -1,0 +1,664 @@
+<title>Luyện Gõ Tiếng Việt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  /* Layout: one column like an exercise sheet. Controls, a stat strip, a ruled notebook page
+     with a red margin (vở kẻ ngang), the typing box, then the result.
+     Ink: correct text turns blue (mực xanh), mistakes turn red (mực đỏ của cô giáo). */
+  :root {
+    --bg: #F2F5FA;
+    --surface: #FDFEFF;
+    --fg: #1B2333;
+    --muted: #586478;
+    --line: #D3DCEB;
+    --ink: #1B3FA0;
+    --pending: #66728A;
+    --rule: #C7D8F0;
+    --margin-line: #E2858D;
+    --bad: #B8222B;
+    --bad-bg: #FADADC;
+    --warn: #7D5200;
+    --warn-bg: #FFF0C7;
+    --accent: #1B3FA0;
+    --on-accent: #FFFFFF;
+    --hover: #E4EBF8;
+    --good: #17724A;
+    --font-body: "Be Vietnam Pro", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-num: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1320;
+      --surface: #151C2C;
+      --fg: #E5EAF4;
+      --muted: #9CA8BE;
+      --line: #28324A;
+      --ink: #8EB0FF;
+      --pending: #7A869E;
+      --rule: #26314B;
+      --margin-line: #8A434C;
+      --bad: #FF8F95;
+      --bad-bg: #411E26;
+      --warn: #F2C56C;
+      --warn-bg: #3A2F14;
+      --accent: #8EB0FF;
+      --on-accent: #0E1320;
+      --hover: #1E2840;
+      --good: #6FD6A2;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1320;
+    --surface: #151C2C;
+    --fg: #E5EAF4;
+    --muted: #9CA8BE;
+    --line: #28324A;
+    --ink: #8EB0FF;
+    --pending: #7A869E;
+    --rule: #26314B;
+    --margin-line: #8A434C;
+    --bad: #FF8F95;
+    --bad-bg: #411E26;
+    --warn: #F2C56C;
+    --warn-bg: #3A2F14;
+    --accent: #8EB0FF;
+    --on-accent: #0E1320;
+    --hover: #1E2840;
+    --good: #6FD6A2;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    padding-block: 1.5rem 3rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 880px; margin-inline: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+  .head h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.6rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .head p { margin: .5rem 0 0; color: var(--muted); max-width: 60ch; }
+
+  .lbl {
+    display: block;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Controls */
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; flex: 1 1 200px; }
+  select {
+    font: inherit;
+    color: var(--fg);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    min-height: 44px;
+    padding: .5rem .75rem;
+    width: 100%;
+    min-width: 0;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .btn {
+    font: inherit;
+    font-weight: 600;
+    min-height: 44px;
+    padding: .5rem 1rem;
+    border-radius: 8px;
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(1.1); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  :is(.btn, select, textarea, summary, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* Stat strip: 1px gaps over a line-colored ground draw the dividers */
+  .stats {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .stat { background: var(--bg); padding: .8rem 1rem; display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+  .val { font-family: var(--font-num); font-weight: 700; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .val.big { font-size: 2.4rem; }
+  .val small { font-family: var(--font-body); font-size: .75rem; font-weight: 500; color: var(--muted); margin-left: .25rem; }
+  .val.urgent { color: var(--bad); }
+  .bar { height: 5px; background: var(--line); margin-top: -1.25rem; }
+  .bar .fill { height: 100%; width: 0; background: var(--ink); transition: width .15s linear; }
+
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; color: var(--muted); font-size: .875rem; }
+
+  /* Notebook paper */
+  .paper {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding-block: .5rem .25rem;
+    cursor: text;
+    overflow: hidden;
+  }
+  .paper::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 2.5rem;
+    width: 5px;
+    border-left: 1px solid var(--margin-line);
+    border-right: 1px solid var(--margin-line);
+    pointer-events: none;
+  }
+  .paper-text {
+    --fs: clamp(1.15rem, .95rem + 1vw, 1.45rem);
+    --cell: calc(var(--fs) * 1.9);
+    position: relative;
+    font-size: var(--fs);
+    line-height: var(--cell);
+    max-height: calc(var(--cell) * 6);
+    overflow-y: auto;
+    padding: 0 1rem 0 3.5rem;
+    background-image: linear-gradient(to bottom, transparent calc(var(--cell) - 1px), var(--rule) calc(var(--cell) - 1px));
+    background-size: 100% var(--cell);
+    background-attachment: local;
+    scroll-behavior: smooth;
+    overflow-wrap: anywhere;
+  }
+  .w { white-space: nowrap; }
+  .c { color: var(--pending); }
+  .c.ok { color: var(--ink); }
+  .c.bad { color: var(--bad); background: var(--bad-bg); text-decoration: underline; border-radius: 2px; }
+  .c.warn { color: var(--warn); background: var(--warn-bg); text-decoration: underline dotted; border-radius: 2px; }
+  .c.cur { box-shadow: -2px 0 0 var(--ink); animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { box-shadow: -2px 0 0 transparent; } }
+
+  .typing {
+    width: 100%;
+    min-height: 5.5rem;
+    font: inherit;
+    font-size: 1.15rem;
+    color: var(--fg);
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: .8rem 1rem;
+    resize: vertical;
+    margin-top: .35rem;
+  }
+  .typing:focus { border-color: var(--accent); }
+  .typing[readonly] { opacity: .65; }
+  .hint { margin: 0; font-size: .875rem; color: var(--muted); max-width: 70ch; }
+
+  /* Result */
+  .result {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 1.25rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .result[hidden] { display: none; }
+  .result h2 { margin: 0; font-size: 1.5rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+  .chip { font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--on-accent); background: var(--good); padding: .2rem .6rem; border-radius: 99px; }
+  .chip[hidden] { display: none; }
+  .result p { margin: 0; color: var(--muted); max-width: 60ch; }
+  .rgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; }
+  .rgrid div { min-width: 0; }
+  .rgrid dt { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .rgrid dd { margin: .15rem 0 0; font-family: var(--font-num); font-weight: 700; font-size: 1.9rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .rgrid dd small { font-family: var(--font-body); font-size: .75rem; font-weight: 500; color: var(--muted); margin-left: .25rem; }
+
+  /* Custom text */
+  details.custom { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  details.custom summary { cursor: pointer; font-weight: 600; padding: .85rem 1rem; min-height: 44px; }
+  .custom-body { padding: 0 1rem 1rem; display: flex; flex-direction: column; gap: .75rem; }
+  .custom-body textarea { min-height: 7rem; font-size: 1rem; margin-top: 0; }
+  .custom-body input[type="file"] { font: inherit; font-size: .875rem; color: var(--muted); max-width: 100%; }
+  .msg { margin: 0; font-size: .875rem; color: var(--muted); min-height: 1.3em; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat.time { grid-column: 1 / -1; }
+    .rgrid { grid-template-columns: 1fr 1fr; }
+    .actions { width: 100%; }
+    .actions .btn { flex: 1 1 auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c.cur { animation: none; }
+    .bar .fill { transition: none; }
+    .paper-text { scroll-behavior: auto; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <h1>Luyện gõ tiếng Việt</h1>
+    <p>Chọn một bài, bấm vào ô nhập và gõ lại đúng văn bản. Đồng hồ bắt đầu chạy từ phím đầu tiên bạn gõ.</p>
+  </header>
+
+  <section class="controls" aria-label="Thiết lập bài gõ">
+    <div class="field">
+      <label class="lbl" for="textSelect">Văn bản</label>
+      <select id="textSelect"></select>
+    </div>
+    <div class="field">
+      <label class="lbl" for="limitSelect">Đồng hồ</label>
+      <select id="limitSelect">
+        <option value="0">Đếm lên, không giới hạn</option>
+        <option value="60">Đếm ngược 1 phút</option>
+        <option value="120" selected>Đếm ngược 2 phút</option>
+        <option value="180">Đếm ngược 3 phút</option>
+        <option value="300">Đếm ngược 5 phút</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button id="restartBtn" class="btn primary" type="button">Làm lại</button>
+      <button id="randomBtn" class="btn" type="button">Bài khác</button>
+      <button id="stopBtn" class="btn" type="button" disabled>Kết thúc</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Số liệu trực tiếp">
+    <div class="stat time"><span class="lbl">Thời gian</span><span class="val big" id="sTime">02:00</span></div>
+    <div class="stat"><span class="lbl">Tốc độ</span><span class="val"><span id="sWpm">0</span><small>từ/phút</small></span></div>
+    <div class="stat"><span class="lbl">Chính xác</span><span class="val" id="sAcc">—</span></div>
+    <div class="stat"><span class="lbl">Lỗi</span><span class="val" id="sErr">0</span></div>
+    <div class="stat"><span class="lbl">Tiến độ</span><span class="val" id="sProg">0%</span></div>
+  </section>
+  <div class="bar" role="progressbar" aria-label="Tiến độ gõ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="barFill"></div></div>
+
+  <div class="meta"><span id="caption"></span><span id="best"></span></div>
+
+  <div>
+    <div class="paper" id="paper">
+      <div class="paper-text" id="paperText" aria-hidden="true"></div>
+    </div>
+    <p class="sr" id="srText"></p>
+    <label class="lbl" for="typing" style="margin-top:1rem">Gõ vào đây</label>
+    <textarea id="typing" class="typing" rows="3" lang="vi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Bấm vào đây và gõ lại văn bản ở trên…"></textarea>
+  </div>
+  <p class="hint">Dùng kiểu gõ Telex hoặc VNI đều được. Từ đang gõ dở chỉ bị tính lỗi sau khi bạn gõ dấu cách. Chữ có dấu phải đúng kiểu bỏ dấu của văn bản (ví dụ hòa và hoà là hai kiểu khác nhau). Nhấn Esc để làm lại, Enter để kết thúc.</p>
+
+  <section class="result" id="result" aria-live="polite" hidden>
+    <h2><span id="rTitle">Hoàn thành!</span><span class="chip" id="rBadge" hidden>Kỷ lục mới</span></h2>
+    <p id="rNote"></p>
+    <dl class="rgrid">
+      <div><dt>Tốc độ</dt><dd><span id="rWpm">0</span><small>từ/phút</small></dd></div>
+      <div><dt>Chính xác</dt><dd id="rAcc">0%</dd></div>
+      <div><dt>Thời gian</dt><dd id="rTime">00:00</dd></div>
+      <div><dt>Lỗi</dt><dd id="rErr">0</dd></div>
+    </dl>
+    <div class="actions">
+      <button id="againBtn" class="btn primary" type="button">Gõ lại bài này</button>
+      <button id="anotherBtn" class="btn" type="button">Bài khác</button>
+    </div>
+  </section>
+
+  <details class="custom" id="customBox">
+    <summary>Dùng văn bản của bạn</summary>
+    <div class="custom-body">
+      <div>
+        <label class="lbl" for="customText">Dán văn bản yêu cầu</label>
+        <textarea id="customText" class="typing" lang="vi" spellcheck="false" placeholder="Dán đoạn văn bạn muốn luyện gõ. Tối đa 1.500 ký tự."></textarea>
+      </div>
+      <div>
+        <label class="lbl" for="fileIn">Hoặc mở tệp .txt</label>
+        <input type="file" id="fileIn" accept=".txt,text/plain">
+      </div>
+      <div class="actions"><button id="useCustomBtn" class="btn primary" type="button">Dùng văn bản này</button></div>
+      <p class="msg" id="customMsg" aria-live="polite">Xuống dòng sẽ được nối thành một dòng. Dấu nháy cong được đổi thành dấu nháy thẳng.</p>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  try { document.documentElement.lang = 'vi'; } catch (e) {}
+
+  var TEXTS = [
+    { id: 'thu', title: 'Mùa thu Hà Nội', text: 'Hà Nội vào thu, gió heo may se lạnh thổi qua những con phố cổ. Hoa sữa nở trắng trên con đường quen thuộc, hương thơm lan rộng trong ánh nắng dịu nhẹ của buổi sáng. Người ta thường ngồi bên hồ Gươm, nhâm nhi ly cà phê nóng và lặng lẽ ngắm lá vàng rơi. Mùa thu ở đây không ồn ào, chỉ nhẹ nhàng như một bản nhạc cũ làm lòng người chùng xuống.' },
+    { id: 'pho', title: 'Bát phở buổi sáng', text: 'Sáng sớm, quán phở đầu ngõ đã nghi ngút khói. Nước dùng được ninh từ xương bò suốt đêm, thơm mùi quế, hồi và gừng nướng. Bát phở được bưng ra với những lát thịt mềm, hành lá xanh và chút ớt cay. Chỉ cần một muỗng nước dùng nóng hổi, cả cơ thể như được đánh thức sau giấc ngủ dài.' },
+    { id: 'tay', title: 'Học gõ mười ngón', text: 'Gõ mười ngón giúp bạn làm việc nhanh hơn và ít mỏi mắt hơn. Hãy đặt hai ngón trỏ lên hàng phím cơ sở, giữ lưng thẳng và cổ tay thả lỏng. Lúc đầu bạn sẽ gõ chậm và hay nhầm, nhưng đừng nản lòng. Mỗi ngày luyện mười lăm phút, sau vài tuần tốc độ sẽ tăng lên rõ rệt.' },
+    { id: 'mekong', title: 'Mùa nước nổi miền Tây', text: 'Mùa nước nổi, đồng bằng sông Cửu Long mênh mông một màu phù sa. Ghe xuồng len qua những rặng tràm, chợ nổi họp từ tờ mờ sáng với đủ loại trái cây, rau củ và bánh trái. Tiếng rao lanh lảnh vang trên sông, quyện cùng mùi khói bếp của những mái nhà ven kênh.' },
+    { id: 'dong', title: 'Chiều trên cánh đồng', text: 'Buổi chiều, chị Lan nghiêng chiếc nón lá, chậm rãi đi qua cánh đồng lúa chín vàng. Những giọt sương còn đọng trên ngọn cỏ, ánh nắng xuyên qua tán lá, loang lổ trên con đường đất đỏ. Ai nấy đều thấy lòng nhẹ nhõm, quên hết mọi muộn phiền.' }
+  ];
+  var BEST_KEY = 'luyen-go-vn:best';
+
+  function $(id) { return document.getElementById(id); }
+  var elSelect = $('textSelect'), elLimit = $('limitSelect'), elPaper = $('paperText'), elSr = $('srText');
+  var elInput = $('typing'), elResult = $('result'), elStop = $('stopBtn');
+  var sTime = $('sTime'), sWpm = $('sWpm'), sAcc = $('sAcc'), sErr = $('sErr'), sProg = $('sProg');
+  var barFill = $('barFill'), barEl = document.querySelector('.bar');
+  var elCaption = $('caption'), elBest = $('best');
+  var customText = $('customText'), customMsg = $('customMsg'), customBox = $('customBox');
+
+  var T = '', spans = [], classes = [], ranges = [];
+  var started = false, finished = false, t0 = 0, elapsed = 0, limit = 120;
+  var timerId = null, debounceId = null;
+  var custom = null, currentId = TEXTS[0].id;
+
+  function norm(s) { return s.normalize('NFC'); }
+  function fmt(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function readBest() {
+    try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; }
+  }
+  function writeBest(v) {
+    try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) {}
+  }
+  function showBest() {
+    var b = readBest();
+    elBest.textContent = b > 0 ? 'Kỷ lục của bạn: ' + b + ' từ/phút' : 'Chưa có kỷ lục';
+  }
+
+  function build(text, title) {
+    T = norm(text);
+    elPaper.textContent = '';
+    spans = []; classes = []; ranges = [];
+    var frag = document.createDocumentFragment();
+    var i = 0;
+    while (i < T.length) {
+      if (T.charAt(i) === ' ') {
+        var sp = document.createElement('span');
+        sp.className = 'c';
+        sp.textContent = ' ';
+        frag.appendChild(sp);
+        frag.appendChild(document.createElement('wbr'));
+        spans[i] = sp;
+        i++;
+      } else {
+        var w = document.createElement('span');
+        w.className = 'w';
+        var start = i;
+        while (i < T.length && T.charAt(i) !== ' ') {
+          var s = document.createElement('span');
+          s.className = 'c';
+          s.textContent = T.charAt(i);
+          w.appendChild(s);
+          spans[i] = s;
+          i++;
+        }
+        ranges.push([start, i]);
+        frag.appendChild(w);
+      }
+    }
+    elPaper.appendChild(frag);
+    elSr.textContent = T;
+    elCaption.textContent = 'Bài: ' + title + ' · ' + ranges.length + ' từ · ' + T.length + ' ký tự';
+  }
+
+  function evaluate() {
+    var typed = norm(elInput.value);
+    if (typed.length > T.length) typed = typed.slice(0, T.length);
+    var n = typed.length, lastSp = typed.lastIndexOf(' ');
+    var ok = 0, bad = 0, resolved = 0, okAll = 0;
+    for (var i = 0; i < T.length; i++) {
+      var cls = 'c';
+      if (i < n) {
+        var good = typed.charCodeAt(i) === T.charCodeAt(i);
+        var settled = finished || i <= lastSp;
+        if (good) {
+          cls = 'c ok'; okAll++;
+          if (settled) { ok++; resolved++; }
+        } else if (settled) {
+          cls = 'c bad'; bad++; resolved++;
+        } else {
+          cls = 'c warn';
+        }
+      }
+      if (!finished && i === n) cls += ' cur';
+      if (classes[i] !== cls) { spans[i].className = cls; classes[i] = cls; }
+    }
+    var words = 0;
+    for (var k = 0; k < ranges.length; k++) {
+      var s0 = ranges[k][0], e0 = ranges[k][1];
+      var complete = (e0 === T.length) ? n >= e0 : n > e0;
+      if (complete && typed.slice(s0, e0) === T.slice(s0, e0)) words++;
+    }
+    return { n: n, ok: ok, bad: bad, resolved: resolved, okAll: okAll, words: words,
+             acc: resolved > 0 ? ok / resolved : null, exact: typed === T };
+  }
+
+  function wpmOf(r) {
+    if (!started) return 0;
+    return Math.round(r.words / (Math.max(elapsed, 3) / 60));
+  }
+
+  function render(r) {
+    sWpm.textContent = String(wpmOf(r));
+    sAcc.textContent = r.acc === null ? '—' : Math.round(r.acc * 100) + '%';
+    sErr.textContent = String(r.bad);
+    var pct = T.length ? Math.round(r.n / T.length * 100) : 0;
+    sProg.textContent = pct + '%';
+    barFill.style.width = pct + '%';
+    barEl.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function showClock() {
+    var t = limit > 0 ? Math.max(0, limit - elapsed) : elapsed;
+    sTime.textContent = fmt(limit > 0 ? Math.ceil(t) : t);
+    sTime.classList.toggle('urgent', limit > 0 && started && !finished && t <= 10);
+  }
+
+  function followCaret(n) {
+    var el = spans[Math.min(n, spans.length - 1)];
+    if (!el) return;
+    var top = el.offsetTop;
+    var cell = parseFloat(getComputedStyle(elPaper).lineHeight) || 32;
+    if (top < elPaper.scrollTop) elPaper.scrollTop = Math.max(0, top - cell);
+    else if (top + cell > elPaper.scrollTop + elPaper.clientHeight) elPaper.scrollTop = top - cell * 2;
+  }
+
+  function tick() {
+    elapsed = (performance.now() - t0) / 1000;
+    if (limit > 0 && elapsed >= limit) { elapsed = limit; finish('time'); return; }
+    showClock();
+    render(evaluate());
+  }
+
+  function start() {
+    started = true;
+    t0 = performance.now();
+    elStop.disabled = false;
+    timerId = setInterval(tick, 100);
+  }
+
+  function advice(acc) {
+    if (acc < 0.9) return 'Hãy gõ chậm lại một chút để giảm lỗi, tốc độ sẽ đến sau.';
+    if (acc < 0.97) return 'Khá tốt. Chú ý các chữ có dấu thanh để giảm lỗi.';
+    return 'Bạn gõ rất chính xác. Giờ có thể thử tăng tốc.';
+  }
+
+  function finish(reason) {
+    if (finished || !started) return;
+    finished = true;
+    clearInterval(timerId);
+    clearTimeout(debounceId);
+    elapsed = reason === 'time' ? limit : (performance.now() - t0) / 1000;
+    if (limit > 0 && elapsed > limit) elapsed = limit;
+    elInput.readOnly = true;
+    elStop.disabled = true;
+    showClock();
+    var r = evaluate();
+    render(r);
+
+    var wpm = wpmOf(r);
+    var accPct = r.acc === null ? 0 : Math.round(r.acc * 100);
+    $('rTitle').textContent = reason === 'done' ? 'Hoàn thành!' : reason === 'time' ? 'Hết giờ!' : 'Đã kết thúc';
+    var pct = T.length ? Math.round(r.n / T.length * 100) : 0;
+    $('rNote').textContent = (reason === 'done' ? '' : 'Bạn đã gõ được ' + pct + '% văn bản. ') + (r.acc === null ? '' : advice(r.acc));
+    $('rWpm').textContent = String(wpm);
+    $('rAcc').textContent = accPct + '%';
+    $('rTime').textContent = fmt(elapsed);
+    $('rErr').textContent = String(r.bad);
+    var isNew = wpm > readBest() && accPct >= 90;
+    if (isNew) writeBest(wpm);
+    $('rBadge').hidden = !isNew;
+    showBest();
+    elResult.hidden = false;
+    try { elResult.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
+  }
+
+  function restart(focus) {
+    clearInterval(timerId);
+    clearTimeout(debounceId);
+    started = false; finished = false; elapsed = 0;
+    elInput.value = '';
+    elInput.readOnly = false;
+    elResult.hidden = true;
+    elStop.disabled = true;
+    limit = parseInt(elLimit.value, 10) || 0;
+    elPaper.scrollTop = 0;
+    render(evaluate());
+    showClock();
+    if (focus) elInput.focus();
+  }
+
+  function selectText(id, focus) {
+    var item = null;
+    if (id === 'custom' && custom) item = custom;
+    else for (var i = 0; i < TEXTS.length; i++) if (TEXTS[i].id === id) item = TEXTS[i];
+    if (!item) return;
+    currentId = item.id;
+    elSelect.value = item.id;
+    build(item.text, item.title);
+    restart(focus);
+  }
+
+  function pickAnother() {
+    var ids = TEXTS.map(function (t) { return t.id; });
+    if (custom) ids.push('custom');
+    var pool = ids.filter(function (x) { return x !== currentId; });
+    selectText(pool[Math.floor(Math.random() * pool.length)], true);
+  }
+
+  function onInput() {
+    if (finished) return;
+    if (!started && elInput.value.length > 0) start();
+    var r = evaluate();
+    render(r);
+    clearTimeout(debounceId);
+    if (r.n >= T.length) {
+      if (r.exact) finish('done');
+      else debounceId = setTimeout(function () { finish('done'); }, 1200);
+    }
+    followCaret(r.n);
+  }
+
+  /* Custom text */
+  function cleanCustom(s) {
+    return s
+      .replace(/[\uD800-\uDFFF]/g, '')
+      .replace(/[“”„]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/…/g, '...')
+      .replace(/[–—]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function setMsg(t) { customMsg.textContent = t; }
+
+  function useCustom() {
+    var txt = norm(cleanCustom(customText.value));
+    if (txt.length < 10) { setMsg('Văn bản quá ngắn. Hãy dán ít nhất một câu hoàn chỉnh.'); return; }
+    var note = '';
+    if (txt.length > 1500) {
+      txt = txt.slice(0, 1500);
+      var cut = txt.lastIndexOf(' ');
+      if (cut > 1000) txt = txt.slice(0, cut);
+      note = ' Đã cắt bớt còn khoảng 1.500 ký tự.';
+    }
+    var words = txt.split(' ').length;
+    var isNew = !custom;
+    custom = { id: 'custom', title: 'Văn bản của bạn', text: txt };
+    if (isNew) {
+      var opt = document.createElement('option');
+      opt.value = 'custom';
+      opt.textContent = 'Văn bản của bạn';
+      elSelect.appendChild(opt);
+    }
+    setMsg('Đã nạp ' + words + ' từ.' + note);
+    customBox.open = false;
+    selectText('custom', true);
+  }
+
+  /* Wiring */
+  TEXTS.forEach(function (t) {
+    var o = document.createElement('option');
+    o.value = t.id;
+    o.textContent = t.title;
+    elSelect.appendChild(o);
+  });
+
+  elSelect.addEventListener('change', function () { selectText(elSelect.value, true); });
+  elLimit.addEventListener('change', function () { restart(true); });
+  $('restartBtn').addEventListener('click', function () { restart(true); });
+  $('againBtn').addEventListener('click', function () { restart(true); });
+  $('randomBtn').addEventListener('click', pickAnother);
+  $('anotherBtn').addEventListener('click', pickAnother);
+  elStop.addEventListener('click', function () { finish('manual'); });
+  $('useCustomBtn').addEventListener('click', useCustom);
+  $('fileIn').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      customText.value = String(rd.result || '');
+      setMsg('Đã đọc tệp ' + f.name + '. Bấm "Dùng văn bản này" để bắt đầu.');
+    };
+    rd.onerror = function () { setMsg('Không đọc được tệp này. Hãy thử tệp .txt dạng UTF-8.'); };
+    rd.readAsText(f, 'UTF-8');
+  });
+
+  elInput.addEventListener('input', onInput);
+  elInput.addEventListener('compositionstart', function () { clearTimeout(debounceId); });
+  elInput.addEventListener('compositionend', onInput);
+  elInput.addEventListener('paste', function (e) { e.preventDefault(); });
+  elInput.addEventListener('drop', function (e) { e.preventDefault(); });
+  elInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (started && !e.isComposing) finish('manual');
+    }
+  });
+  $('paper').addEventListener('click', function () { if (!finished) elInput.focus(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !e.isComposing) restart(true);
+  });
+
+  showBest();
+  selectText(TEXTS[0].id, false);
+})();
+</script>
